@@ -338,6 +338,64 @@ x-www-browser http://$SERVER_HOST:8081
 * Enable pairing.
 * Select your Zigbee coordinator/network.
 
+## Install visual code tunnel 
+### install code 
+```sh
+curl -Lk 'https://code.visualstudio.com/sha/download?build=stable&os=cli-alpine-x64' --output vscode_cli.tar.gz
+tar -xf vscode_cli.tar.gz
+rm vscode_cli.tar.gz
+```
+### setup service
+```sh
+mkdir -p ~/.config/systemd/user/
+echo '[Unit]
+Description=VS Code Tunnel Service
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=%h/path/to/your/code tunnel --name my-linux-server --accept-server-license-terms
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target
+' > ~/.config/systemd/user/code-tunnel.service
+
+# change path/to/your/code, where %h - full path to your home 
+vi ~/.config/systemd/user/code-tunnel.service
+cat ~/.config/systemd/user/code-tunnel.service
+```
+### manage service 
+```sh
+systemctl --user daemon-reload
+systemctl --user start code-tunnel.service
+systemctl --user enable code-tunnel.service
+
+sudo mkdir /etc/systemd/journald.conf.d
+sudo vi /etc/systemd/journald.conf.d/size.conf
+```
+```prop
+[Journal]
+SystemMaxUse=200M
+MaxRetentionSec=2week
+```
+```sh
+sudo systemctl restart systemd-journald
+
+journalctl --user -u code-tunnel.service
+journalctl --user -u code-tunnel.service -f
+journalctl --user -u code-tunnel.service --since "1 hour ago"
+sudo journalctl
+```
+
+### manual run 
+```sh
+./code tunnel --name home-server --accept-server-license-terms
+```
+
 ## Sound card issue
 ```sh
 sudo apt install -y alsa-utils
