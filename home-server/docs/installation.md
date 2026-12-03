@@ -373,6 +373,7 @@ cat ~/.config/systemd/user/code-tunnel.service
 systemctl --user daemon-reload
 systemctl --user start code-tunnel.service
 systemctl --user enable code-tunnel.service
+systemctl --user status code-tunnel.service
 
 sudo mkdir /etc/systemd/journald.conf.d
 sudo vi /etc/systemd/journald.conf.d/size.conf
@@ -382,6 +383,7 @@ sudo vi /etc/systemd/journald.conf.d/size.conf
 SystemMaxUse=200M
 MaxRetentionSec=2week
 ```
+### check logs
 ```sh
 sudo systemctl restart systemd-journald
 
