@@ -338,7 +338,7 @@ x-www-browser http://$SERVER_HOST:8081
 * Enable pairing.
 * Select your Zigbee coordinator/network.
 
-## Install visual code tunnel 
+## Install vscode visual code tunnel 
 ### install code 
 ```sh
 curl -Lk 'https://code.visualstudio.com/sha/download?build=stable&os=cli-alpine-x64' --output vscode_cli.tar.gz
@@ -347,6 +347,13 @@ rm vscode_cli.tar.gz
 ```
 ### setup service
 ```sh
+## need to try to fix issue with "connection error" after 1+ day
+# After=network-online.target
+# Wants=network-online.target
+
+## prevent from sleeping
+# sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
+
 mkdir -p ~/.config/systemd/user/
 echo '[Unit]
 Description=VS Code Tunnel Service
@@ -355,7 +362,7 @@ After=network.target
 [Service]
 Type=simple
 ExecStart=%h/path/to/your/code tunnel --name my-linux-server --accept-server-license-terms
-Restart=always
+Restart=on-failure
 RestartSec=5
 StandardOutput=journal
 StandardError=journal
@@ -370,10 +377,17 @@ cat ~/.config/systemd/user/code-tunnel.service
 ```
 ### manage service 
 ```sh
+# systemctl --user stop code-tunnel.service
+# pgrep -u $USER -f 'code tunnel' | xargs -r kill
 systemctl --user daemon-reload
 systemctl --user start code-tunnel.service
 systemctl --user enable code-tunnel.service
 systemctl --user status code-tunnel.service
+journalctl --user -u code-tunnel.service -f
+
+sudo loginctl enable-linger $USER
+loginctl show-user $USER --property=Linger
+# Linger=yes
 
 sudo mkdir /etc/systemd/journald.conf.d
 sudo vi /etc/systemd/journald.conf.d/size.conf
@@ -383,8 +397,10 @@ sudo vi /etc/systemd/journald.conf.d/size.conf
 SystemMaxUse=200M
 MaxRetentionSec=2week
 ```
+
 ### check logs
 ```sh
+systemctl --user status code-tunnel.service
 sudo systemctl restart systemd-journald
 
 journalctl --user -u code-tunnel.service
