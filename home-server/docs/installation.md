@@ -385,6 +385,7 @@ systemctl --user enable code-tunnel.service
 systemctl --user status code-tunnel.service
 journalctl --user -u code-tunnel.service -f
 
+## make possibility to run the service even without active ssh connections
 sudo loginctl enable-linger $USER
 loginctl show-user $USER --property=Linger
 # Linger=yes
@@ -431,3 +432,5 @@ fi
 aplay -l
 aplay -D plughw:CARD=PCH,DEV=0 alarm_15s.wav
 ```
+
+## [VPN network, remote access, tialscale](../scripts/install/03-install-tailscale.sh)
